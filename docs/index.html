@@ -73,30 +73,6 @@
   .links a.primary:hover { background: var(--malachite-deep); }
   .links a.pending { border-style: dashed; color: var(--ink-soft); border-color: var(--rule); }
 
-  /* ---------- model chain (the one bold element) ---------- */
-  .chain {
-    margin: 3rem 0 0;
-    background: var(--smear);
-    border-radius: 18px;
-    padding: 1.75rem 1.5rem 1.25rem;
-  }
-  .chain svg { display: block; width: 100%; height: auto; }
-  .chain figcaption { font-size: 0.95rem; color: var(--ink-soft); margin-top: 0.75rem; max-width: var(--measure); }
-  .chain .node rect { fill: #fff; stroke: var(--malachite); stroke-width: 1.5; }
-  .chain .node.obs rect { fill: var(--malachite); }
-  .chain .node.obs text { fill: #fff; }
-  .chain .node.ext rect { fill: none; stroke-dasharray: 4 3; }
-  .chain text { font-family: var(--serif); fill: var(--ink); }
-  .chain .lab { font-size: 15px; }
-  .chain .sub { font-size: 12.5px; fill: var(--ink-soft); font-style: italic; }
-  .chain .node.obs .sub { fill: #d6ece7; }
-  .chain .edge { stroke: var(--ink-soft); stroke-width: 1.3; fill: none; }
-  .chain .mda { stroke: var(--amber); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
-  .chain .mda-lab { fill: var(--amber); font-size: 14px; font-style: italic; }
-  .chain .step { font-size: 12px; fill: var(--ink-soft); }
-  .chain-scroll { overflow-x: auto; }
-  .chain-scroll svg { min-width: 760px; }
-
   /* ---------- sections ---------- */
   section { padding: 3.25rem 0 0.5rem; }
   h2 { font-weight: 500; font-size: 1.85rem; line-height: 1.2; margin: 0 0 1rem; letter-spacing: -0.006em; }
@@ -191,59 +167,6 @@
       <li><a href="#cite">Cite the paper</a></li>
     </ul>
 
-    <figure class="chain">
-      <div class="chain-scroll">
-      <svg viewBox="0 0 960 250" role="img" aria-labelledby="chain-title chain-desc">
-        <title id="chain-title">Structure of the doubly stochastic geostatistical model</title>
-        <desc id="chain-desc">Environment and spatial process set the mean female worm burden. Hosts acquire female and male worms; mated females produce eggs or microfilariae that are counted in the diagnostic sample. Antigen tests respond to worms of either sex. Mass drug administration reduces the burden or the output.</desc>
-        <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="#4a5b60"/>
-          </marker>
-          <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="#b9832e"/>
-          </marker>
-        </defs>
-
-        <text class="step" x="20" y="22">External layer</text>
-        <text class="step" x="250" y="22">Within-host layer</text>
-
-        <g class="node ext"><rect x="10" y="70" width="190" height="70" rx="12"/>
-          <text class="lab" x="105" y="100" text-anchor="middle">Environment, S(x)</text>
-          <text class="sub" x="105" y="122" text-anchor="middle">covariates and a Gaussian process</text></g>
-
-        <g class="node"><rect x="245" y="70" width="150" height="70" rx="12"/>
-          <text class="lab" x="320" y="100" text-anchor="middle">Mean female burden</text>
-          <text class="sub" x="320" y="122" text-anchor="middle">μ, aggregation ω</text></g>
-
-        <g class="node"><rect x="440" y="70" width="140" height="70" rx="12"/>
-          <text class="lab" x="510" y="100" text-anchor="middle">Females and males</text>
-          <text class="sub" x="510" y="122" text-anchor="middle">W and M per host</text></g>
-
-        <g class="node"><rect x="625" y="70" width="135" height="70" rx="12"/>
-          <text class="lab" x="692" y="100" text-anchor="middle">Mated females</text>
-          <text class="sub" x="692" y="122" text-anchor="middle">rule set by parasite</text></g>
-
-        <g class="node obs"><rect x="805" y="70" width="145" height="70" rx="12"/>
-          <text class="lab" x="877" y="100" text-anchor="middle">Eggs or MF counted</text>
-          <text class="sub" x="877" y="122" text-anchor="middle">output α, variation ν</text></g>
-
-        <g class="node obs"><rect x="625" y="175" width="135" height="58" rx="12"/>
-          <text class="lab" x="692" y="200" text-anchor="middle">Antigen test</text>
-          <text class="sub" x="692" y="220" text-anchor="middle">either sex, sensitivity γ</text></g>
-
-        <path class="edge" d="M200,105 H240" marker-end="url(#arr)"/>
-        <path class="edge" d="M395,105 H435" marker-end="url(#arr)"/>
-        <path class="edge" d="M580,105 H620" marker-end="url(#arr)"/>
-        <path class="edge" d="M760,105 H800" marker-end="url(#arr)"/>
-        <path class="edge" d="M510,140 V204 H620" marker-end="url(#arr)"/>
-
-        <text class="mda-lab" x="430" y="40" text-anchor="middle">MDA, r(x, t)</text>
-        <path class="mda" d="M385,45 Q340,48 322,66" marker-end="url(#arr-a)"/>
-        <path class="mda" d="M478,40 Q850,30 874,66" marker-end="url(#arr-a)"/>
-      </svg>
-      </div>
-    </figure>
   </div>
 </header>
 
