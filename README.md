@@ -2,8 +2,7 @@
 
 Emanuele Giorgi, Claudio Fronterre and Peter J. Diggle
 
-Code for the paper, run on simulated data. Website: <https://giorgistat.github.io/dsgm/>
-Preprint: arXiv link to follow <!-- TODO: add the arXiv URL -->
+Code for the paper, run on simulated data. Website, with the link to the preprint: <https://giorgistat.github.io/dsgm/>
 
 ## Paper and code
 
@@ -48,15 +47,7 @@ Requests for access to the real data may be made to the corresponding author.
 
 ## Citation
 
-```bibtex
-@article{giorgi2026dsgm,
-  author  = {Giorgi, Emanuele and Fronterre, Claudio and Diggle, Peter J.},
-  title   = {Integrating transmission modelling principles into model-based
-             geostatistics for the analysis of helminth infection data},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
-  year    = {2026}
-}
-```
+See the [website](https://giorgistat.github.io/dsgm/#cite) for the citation.
 
 ## Funding
 

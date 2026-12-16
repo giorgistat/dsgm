@@ -161,8 +161,7 @@
     </p>
     <p class="affil">University of Birmingham and Lancaster University</p>
     <ul class="links">
-      <!-- TODO: replace href="#" with the arXiv URL, remove class="pending" and change the text to "Read the preprint on arXiv" -->
-      <li><a class="pending" href="#" aria-disabled="true">arXiv preprint (link to follow)</a></li>
+      <li><a id="arxiv-link" class="pending" href="#" aria-disabled="true">arXiv preprint (link to follow)</a></li>
       <li><a class="primary" href="https://github.com/giorgistat/dsgm">Get the code</a></li>
       <li><a href="#cite">Cite the paper</a></li>
     </ul>
@@ -306,7 +305,7 @@ Rscript scripts/lf/02_fig9_maps.R</pre>
   title   = {Integrating transmission modelling principles into
              model-based geostatistics for the analysis of
              helminth infection data},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  journal = {arXiv preprint},
   year    = {2026}
 }</pre>
           <button class="copy" type="button" data-target="bibtex">Copy</button>
@@ -324,6 +323,24 @@ Rscript scripts/lf/02_fig9_maps.R</pre>
 </footer>
 
 <script>
+  /* ================================================================
+     ARXIV: when the preprint is out, put its identifier between the
+     quotes, for example "2612.01234". This is the only place to edit:
+     the button and the BibTeX entry update from it.
+     ================================================================ */
+  var ARXIV_ID = "";
+
+  if (ARXIV_ID) {
+    var a = document.getElementById("arxiv-link");
+    a.href = "https://arxiv.org/abs/" + ARXIV_ID;
+    a.textContent = "Read the preprint on arXiv";
+    a.classList.remove("pending");
+    a.removeAttribute("aria-disabled");
+    var bib = document.getElementById("bibtex");
+    bib.textContent = bib.textContent.replace("arXiv preprint}",
+      "arXiv preprint arXiv:" + ARXIV_ID + "}");
+  }
+
   document.querySelectorAll(".copy").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var text = document.getElementById(btn.dataset.target).innerText;
