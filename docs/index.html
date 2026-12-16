@@ -262,6 +262,11 @@
           <tr><th scope="col">Section</th><th scope="col">Result</th><th scope="col">Script</th></tr>
         </thead>
 
+        <tbody class="group"><tr><th colspan="3" scope="colgroup">Motivating examples</th></tr></tbody>
+        <tbody>
+          <tr><td class="sec">2</td><td class="out">Figures 1 and 2</td><td><span class="path">fig1_fig2_motivating.R</span></td></tr>
+        </tbody>
+
         <tbody class="group"><tr><th colspan="3" scope="colgroup">Model properties (no data needed)</th></tr></tbody>
         <tbody>
           <tr><td class="sec">4.1</td><td class="out">Figure 4</td><td><span class="path">illustrations/fig4_diagnostic_curves.R</span></td></tr>
@@ -283,6 +288,7 @@
 
         <tbody class="group"><tr><th colspan="3" scope="colgroup">Lymphatic filariasis in West Africa</th></tr></tbody>
         <tbody>
+          <tr><td class="sec">6.2</td><td class="out">Table 4</td><td><span class="path">lf/00_table4_mating_profile.R</span></td></tr>
           <tr><td class="sec">6.2</td><td class="out">Tables 5, 6 and 7<br>Figure 10</td><td><span class="path">lf/01_lf_analysis.R</span></td></tr>
           <tr><td class="sec">6.2</td><td class="out">Figure 9</td><td><span class="path">lf/02_fig9_maps.R</span></td></tr>
         </tbody>
@@ -299,7 +305,7 @@
         <ol class="steps">
           <li>
             <p>Install the package and a Stan backend. cmdstanr is used if it is available, and rstan otherwise.</p>
-<pre>install.packages(c("remotes", "sf", "terra", "patchwork",
+<pre>install.packages(c("remotes", "sf", "terra", "patchwork", "dplyr", "tidyr",
                    "RColorBrewer", "rnaturalearth", "rnaturalearthdata"))
 remotes::install_github("giorgistat/RiskMapNTDtest")
 
@@ -322,6 +328,7 @@ Rscript scripts/hookworm/05_cross_validation.R
 Rscript scripts/hookworm/06_fig7_maps.R
 Rscript scripts/hookworm/07_fig8_calibration.R
 
+Rscript scripts/lf/00_table4_mating_profile.R
 Rscript scripts/lf/01_lf_analysis.R
 Rscript scripts/lf/02_fig9_maps.R</pre>
           </li>
@@ -351,7 +358,7 @@ Rscript scripts/lf/02_fig9_maps.R</pre>
       </div>
       <div class="gallery">
         <figure>
-          <img src="assets/diagnostic_curves.png" alt="ICT prevalence against MF prevalence for different detection rates and aggregation parameters." width="1800" height="1040">
+          <img src="assets/diagnostic_curves.png" alt="ICT prevalence against MF prevalence for different detection rates and aggregation parameters." width="1800" height="1000">
           <figcaption><strong>Figure 4.</strong> The relationship between MF and antigen prevalence implied by a shared worm burden.</figcaption>
         </figure>
         <figure>
@@ -359,7 +366,7 @@ Rscript scripts/lf/02_fig9_maps.R</pre>
           <figcaption><strong>Figure 5.</strong> How the relative reduction in prevalence after one MDA round depends on endemicity, mating and aggregation.</figcaption>
         </figure>
         <figure class="span">
-          <img src="assets/prev_intensity_curve.png" alt="Prevalence against mean intensity on a log scale, for three detection rates and five aggregation parameters." width="2000" height="880">
+          <img src="assets/prev_intensity_curve.png" alt="Prevalence against mean intensity on a log scale, for three detection rates and five aggregation parameters." width="2000" height="900">
           <figcaption><strong>Figure 6.</strong> Intensity–prevalence curves for different output per mated female and aggregation.</figcaption>
         </figure>
       </div>

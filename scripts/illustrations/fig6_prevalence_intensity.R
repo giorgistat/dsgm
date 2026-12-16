@@ -1,43 +1,76 @@
-# =============================================================================
-# FIGURE 6 (SECTION 4.3): INTENSITY-PREVALENCE CURVES IMPLIED BY THE DSGM
-#
-#   Curve traced by (alpha * E[mated females], P(Y > 0)) as the mean female
-#   burden mu varies, under polygamous mating, constant omega and nu -> Inf,
-#   with v_ref = 1 so that alpha_ref = alpha. No data needed.
-# =============================================================================
+## =====================================================================
+## Figure 6 (Section 4.3): intensity-prevalence relationship, with
+## polygamous mating and nu -> infinity. No data needed.
+##
+## Mean intensity on the standardised scale: alpha * mu_tilde
+## Prevalence under the reference protocol: pi(mu; omega, alpha_ref, Inf)
+##
+## Output: figures/prev_intensity_curve.pdf
+## =====================================================================
+
 library(ggplot2)
 
-p_f <- 0.5
-mu  <- exp(seq(log(1e-3), log(1e4), length.out = 800))
+## ---- Model quantities -------------------------------------------------
 
-mated_mean <- function(mu, omega) {
+## Mean number of mated females, mu * {1 - eta^-(omega + 1)}
+mean_mated <- function(mu, omega, p_f = 0.5) {
   eta <- 1 + (1 - p_f) * mu / (p_f * omega)
   mu * (1 - eta^(-(omega + 1)))
 }
-prev <- function(mu, omega, alpha) {
+
+## Prevalence of a positive count, nu -> Inf
+prev_count <- function(mu, omega, alpha_ref, p_f = 0.5) {
   eta <- 1 + (1 - p_f) * mu / (p_f * omega)
-  1 - eta^(-omega) - (omega / (omega + mu * (1 - exp(-alpha))))^omega +
-    (omega / (omega + mu * (1 / p_f - exp(-alpha))))^omega
+  1 - eta^(-omega) -
+    (omega / (omega + mu * (1 - exp(-alpha_ref))))^omega +
+    (omega / (omega + mu * (1 / p_f - exp(-alpha_ref))))^omega
 }
 
-alphas <- c(0.5, 5, 50)
-omegas <- c(0.05, 0.1, 0.5, 1, 5)
-df <- do.call(rbind, lapply(seq_along(alphas), function(i)
-  do.call(rbind, lapply(omegas, function(o)
-    data.frame(intensity = alphas[i] * mated_mean(mu, o), prevalence = prev(mu, o, alphas[i]),
-               panel = sprintf("(%s) alpha = %g", letters[i], alphas[i]),
-               omega = factor(o, levels = omegas))))))
-df <- df[df$intensity >= 0.01 & df$intensity <= 1e4, ]
+## ---- Settings ------------------------------------------------------------
 
-g <- ggplot(df, aes(intensity, 100 * prevalence, colour = omega)) +
-  geom_line(linewidth = 0.9) +
-  facet_wrap(~ panel) +
-  scale_x_log10(labels = function(x) format(x, scientific = FALSE, drop0trailing = TRUE)) +
-  scale_colour_viridis_d(end = 0.9, name = expression(omega)) +
-  labs(x = "Mean intensity (eggs per unit of material, log scale)", y = "Prevalence (%)") +
+p_f            <- 0.5
+v_ref          <- 1                  # standardisation factor of the reference
+                                     # protocol; alpha = v_ref * alpha_ref
+alpha_ref_vals <- c(0.1, 1, 10)      # one panel each
+omega_vals     <- c(0.05, 0.1, 0.5, 1, 5)
+mu_grid        <- 10^seq(-3, 7, length.out = 3000)
+
+## ---- Build curves ---------------------------------------------------------
+
+df <- do.call(rbind, lapply(alpha_ref_vals, function(a_ref) {
+  do.call(rbind, lapply(omega_vals, function(om) {
+    data.frame(
+      intensity = v_ref * a_ref * mean_mated(mu_grid, om, p_f),
+      prevalence = prev_count(mu_grid, om, a_ref, p_f),
+      omega = factor(om, levels = omega_vals),
+      panel = a_ref
+    )
+  }))
+}))
+
+panel_labels <- setNames(
+  paste0("(", letters[seq_along(alpha_ref_vals)], ")~alpha[ref]==",
+         alpha_ref_vals),
+  alpha_ref_vals
+)
+df$panel <- factor(df$panel, levels = alpha_ref_vals, labels = panel_labels)
+
+## ---- Plot --------------------------------------------------------------
+
+p <- ggplot(df, aes(intensity, prevalence, colour = omega)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ panel, nrow = 1, labeller = label_parsed) +
+  scale_x_log10(labels = scales::label_number(drop0trailing = TRUE, big.mark = ",")) +
+  scale_colour_viridis_d(name = expression(omega), end = 0.9) +
+  coord_cartesian(xlim = c(1e-2, 1e4), ylim = c(0, 1)) +
+  labs(x = expression("Mean intensity," ~ alpha * tilde(mu)),
+       y = "Prevalence") +
   theme_bw(base_size = 11) +
-  theme(panel.grid.minor = element_blank(), legend.position = "bottom")
+  theme(legend.position = "bottom",
+        strip.background = element_blank())
+
+## ---- Save ----------------------------------------------------------------
 
 dir.create("figures", showWarnings = FALSE)
-ggsave("figures/prev_intensity_curve.pdf", g, width = 10, height = 4.4, device = cairo_pdf)
-ggsave("figures/prev_intensity_curve.png", g, width = 10, height = 4.4, dpi = 200)
+ggsave("figures/prev_intensity_curve.pdf", p, width = 10, height = 4.5)
+ggsave("figures/prev_intensity_curve.png", p, width = 10, height = 4.5, dpi = 200)
