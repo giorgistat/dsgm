@@ -1,0 +1,6 @@
+output/
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+figures/

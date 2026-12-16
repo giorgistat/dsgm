@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmission modelling principles in model-based geostatistics for helminth infection data</title>
+<meta name="description" content="Code and simulated data for the doubly stochastic geostatistical model (DSGM) of Giorgi, Fronterre and Diggle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17262b;
+    --ink-soft: #4a5b60;
+    --malachite: #1f7a6b;
+    --malachite-deep: #155a4f;
+    --smear: #e8f1ee;
+    --amber: #b9832e;
+    --rule: #c9d6d2;
+    --paper: #ffffff;
+    --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --measure: 40rem;
+    --wide: 62rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+  }
+  a { color: var(--malachite-deep); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--malachite); text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+  code, .path { font-family: var(--mono); font-size: 0.8em; }
+
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem; }
+  .measure { max-width: var(--measure); }
+  .measure.code-wide { max-width: 48rem; }
+  .code-wide > p { max-width: var(--measure); }
+  ol.steps > li > p { max-width: var(--measure); }
+
+  /* ---------- hero ---------- */
+  header.hero { padding: 4.5rem 0 2.5rem; }
+  .venue { font-style: italic; color: var(--ink-soft); margin: 0 0 1.25rem; font-size: 1.05rem; }
+  h1 {
+    font-weight: 500;
+    font-size: clamp(2rem, 4.6vw, 3.15rem);
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    margin: 0 0 1.5rem;
+    max-width: 48rem;
+  }
+  .authors { margin: 0; font-size: 1.15rem; }
+  .affil { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 1rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .links a {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border: 1.5px solid var(--malachite);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 1rem;
+    color: var(--malachite-deep);
+  }
+  .links a:hover { background: var(--smear); }
+  .links a.primary { background: var(--malachite); color: #fff; }
+  .links a.primary:hover { background: var(--malachite-deep); }
+  .links a.pending { border-style: dashed; color: var(--ink-soft); border-color: var(--rule); }
+
+  /* ---------- model chain (the one bold element) ---------- */
+  .chain {
+    margin: 3rem 0 0;
+    background: var(--smear);
+    border-radius: 18px;
+    padding: 1.75rem 1.5rem 1.25rem;
+  }
+  .chain svg { display: block; width: 100%; height: auto; }
+  .chain figcaption { font-size: 0.95rem; color: var(--ink-soft); margin-top: 0.75rem; max-width: var(--measure); }
+  .chain .node rect { fill: #fff; stroke: var(--malachite); stroke-width: 1.5; }
+  .chain .node.obs rect { fill: var(--malachite); }
+  .chain .node.obs text { fill: #fff; }
+  .chain .node.ext rect { fill: none; stroke-dasharray: 4 3; }
+  .chain text { font-family: var(--serif); fill: var(--ink); }
+  .chain .lab { font-size: 15px; }
+  .chain .sub { font-size: 12.5px; fill: var(--ink-soft); font-style: italic; }
+  .chain .node.obs .sub { fill: #d6ece7; }
+  .chain .edge { stroke: var(--ink-soft); stroke-width: 1.3; fill: none; }
+  .chain .mda { stroke: var(--amber); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+  .chain .mda-lab { fill: var(--amber); font-size: 14px; font-style: italic; }
+  .chain .step { font-size: 12px; fill: var(--ink-soft); }
+  .chain-scroll { overflow-x: auto; }
+  .chain-scroll svg { min-width: 760px; }
+
+  /* ---------- sections ---------- */
+  section { padding: 3.25rem 0 0.5rem; }
+  h2 { font-weight: 500; font-size: 1.85rem; line-height: 1.2; margin: 0 0 1rem; letter-spacing: -0.006em; }
+  h3 { font-weight: 600; font-size: 1.15rem; margin: 2rem 0 0.4rem; }
+  p { margin: 0 0 1rem; }
+  .lede { font-size: 1.25rem; line-height: 1.55; }
+
+  /* ---------- paper-to-code map ---------- */
+  .map { width: 100%; border-collapse: collapse; margin-top: 1.25rem; font-size: 1.02rem; }
+  .map caption { text-align: left; color: var(--ink-soft); font-size: 0.95rem; padding-bottom: 0.5rem; }
+  .map th { text-align: left; font-weight: 600; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 2px solid var(--ink); }
+  .map td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .map tbody.group th {
+    font-weight: 500; font-style: italic; font-size: 1.1rem; color: var(--malachite-deep);
+    border-bottom: none; padding-top: 1.6rem;
+  }
+  .map .sec { white-space: nowrap; color: var(--ink-soft); width: 5.5rem; }
+  .map .out { white-space: nowrap; }
+  .map .path { display: block; line-height: 1.5; }
+  .map .path + .path { margin-top: 0.15rem; }
+  .map .note { display: block; font-size: 0.92rem; color: var(--ink-soft); margin-top: 0.2rem; }
+  .tag-sim { color: var(--amber); font-style: italic; font-size: 0.92rem; }
+  @media (max-width: 720px) {
+    .map thead { display: none; }
+    .map tr { display: block; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+    .map tbody.group tr { border-bottom: none; }
+    .map td { display: block; border: none; padding: 0.1rem 0; }
+    .map .sec, .map .out { white-space: normal; width: auto; }
+  }
+
+  /* ---------- steps ---------- */
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 1.5rem 0 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 3rem; margin-bottom: 1.6rem; }
+  ol.steps > li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 0.05rem;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--smear); color: var(--malachite-deep);
+    font-weight: 600; text-align: center; line-height: 2rem; font-size: 1rem;
+  }
+  pre {
+    background: var(--ink); color: #e9f2ef;
+    font-family: var(--mono); font-size: 0.85rem; line-height: 1.55;
+    padding: 1rem 1.15rem; border-radius: 10px; overflow-x: auto; margin: 0.6rem 0 0;
+  }
+  pre .c { color: #8fb1a9; }
+
+  /* ---------- figure gallery ---------- */
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.25rem; margin-top: 1.5rem; }
+  .gallery figure { margin: 0; }
+  .gallery figure.span { grid-column: 1 / -1; }
+  .gallery img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 8px; }
+  .gallery figcaption { font-size: 0.95rem; color: var(--ink-soft); margin-top: 0.55rem; }
+  .gallery figcaption strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 720px) { .gallery { grid-template-columns: 1fr; } }
+
+  /* ---------- data note ---------- */
+  .aside {
+    border-left: 4px solid var(--amber);
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  /* ---------- citation ---------- */
+  .cite-wrap { position: relative; }
+  .copy {
+    position: absolute; top: 0.6rem; right: 0.6rem;
+    font-family: var(--serif); font-size: 0.9rem;
+    background: transparent; color: #e9f2ef; border: 1px solid #5b7077; border-radius: 999px;
+    padding: 0.25rem 0.8rem; cursor: pointer;
+  }
+  .copy:hover { border-color: #e9f2ef; }
+
+  footer { margin-top: 4rem; padding: 2rem 0 3rem; border-top: 1px solid var(--rule); font-size: 0.95rem; color: var(--ink-soft); }
+  footer p { max-width: var(--measure); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="venue">Submitted to Statistical Science</p>
+    <h1>Integrating transmission modelling principles into model-based geostatistics for the analysis of helminth infection data</h1>
+    <p class="authors">
+      Emanuele Giorgi, Claudio Fronterre and Peter J. Diggle
+    </p>
+    <p class="affil">University of Birmingham and Lancaster University</p>
+    <ul class="links">
+      <!-- TODO: replace href="#" with the arXiv URL, remove class="pending" and change the text to "Read the preprint on arXiv" -->
+      <li><a class="pending" href="#" aria-disabled="true">arXiv preprint (link to follow)</a></li>
+      <li><a class="primary" href="https://github.com/giorgistat/dsgm">Get the code</a></li>
+      <li><a href="#cite">Cite the paper</a></li>
+    </ul>
+
+    <figure class="chain">
+      <div class="chain-scroll">
+      <svg viewBox="0 0 960 250" role="img" aria-labelledby="chain-title chain-desc">
+        <title id="chain-title">Structure of the doubly stochastic geostatistical model</title>
+        <desc id="chain-desc">Environment and spatial process set the mean female worm burden. Hosts acquire female and male worms; mated females produce eggs or microfilariae that are counted in the diagnostic sample. Antigen tests respond to worms of either sex. Mass drug administration reduces the burden or the output.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#4a5b60"/>
+          </marker>
+          <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b9832e"/>
+          </marker>
+        </defs>
+
+        <text class="step" x="20" y="22">External layer</text>
+        <text class="step" x="250" y="22">Within-host layer</text>
+
+        <g class="node ext"><rect x="10" y="70" width="190" height="70" rx="12"/>
+          <text class="lab" x="105" y="100" text-anchor="middle">Environment, S(x)</text>
+          <text class="sub" x="105" y="122" text-anchor="middle">covariates and a Gaussian process</text></g>
+
+        <g class="node"><rect x="245" y="70" width="150" height="70" rx="12"/>
+          <text class="lab" x="320" y="100" text-anchor="middle">Mean female burden</text>
+          <text class="sub" x="320" y="122" text-anchor="middle">μ, aggregation ω</text></g>
+
+        <g class="node"><rect x="440" y="70" width="140" height="70" rx="12"/>
+          <text class="lab" x="510" y="100" text-anchor="middle">Females and males</text>
+          <text class="sub" x="510" y="122" text-anchor="middle">W and M per host</text></g>
+
+        <g class="node"><rect x="625" y="70" width="135" height="70" rx="12"/>
+          <text class="lab" x="692" y="100" text-anchor="middle">Mated females</text>
+          <text class="sub" x="692" y="122" text-anchor="middle">rule set by parasite</text></g>
+
+        <g class="node obs"><rect x="805" y="70" width="145" height="70" rx="12"/>
+          <text class="lab" x="877" y="100" text-anchor="middle">Eggs or MF counted</text>
+          <text class="sub" x="877" y="122" text-anchor="middle">output α, variation ν</text></g>
+
+        <g class="node obs"><rect x="625" y="175" width="135" height="58" rx="12"/>
+          <text class="lab" x="692" y="200" text-anchor="middle">Antigen test</text>
+          <text class="sub" x="692" y="220" text-anchor="middle">either sex, sensitivity γ</text></g>
+
+        <path class="edge" d="M200,105 H240" marker-end="url(#arr)"/>
+        <path class="edge" d="M395,105 H435" marker-end="url(#arr)"/>
+        <path class="edge" d="M580,105 H620" marker-end="url(#arr)"/>
+        <path class="edge" d="M760,105 H800" marker-end="url(#arr)"/>
+        <path class="edge" d="M510,140 V204 H620" marker-end="url(#arr)"/>
+
+        <text class="mda-lab" x="430" y="40" text-anchor="middle">MDA, r(x, t)</text>
+        <path class="mda" d="M385,45 Q340,48 322,66" marker-end="url(#arr-a)"/>
+        <path class="mda" d="M478,40 Q850,30 874,66" marker-end="url(#arr-a)"/>
+      </svg>
+      </div>
+      <figcaption>The model at a glance. Every predictive target, from prevalence under a given diagnostic protocol to the prevalence of heavy-intensity infection, is a function of the same latent worm burden.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section id="code">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Where each result comes from</h2>
+        <p>The scripts follow the order of the paper. Every one of them runs on the simulated data in <code>data/sim/</code>, so the numbers you get will differ from those in the paper.</p>
+      </div>
+
+      <table class="map">
+        <caption>Scripts are in the <code>scripts/</code> folder. Fitted models are written to <code>output/</code> and figures to <code>figures/</code>.</caption>
+        <thead>
+          <tr><th scope="col">Section</th><th scope="col">Result</th><th scope="col">Script</th></tr>
+        </thead>
+
+        <tbody class="group"><tr><th colspan="3" scope="colgroup">Model properties (no data needed)</th></tr></tbody>
+        <tbody>
+          <tr><td class="sec">4.1</td><td class="out">Figure 4</td><td><span class="path">illustrations/fig4_diagnostic_curves.R</span></td></tr>
+          <tr><td class="sec">4.2</td><td class="out">Figure 5</td><td><span class="path">illustrations/fig5_mda_prevalence.R</span></td></tr>
+          <tr><td class="sec">4.3</td><td class="out">Figure 6</td><td><span class="path">illustrations/fig6_prevalence_intensity.R</span></td></tr>
+        </tbody>
+
+        <tbody class="group"><tr><th colspan="3" scope="colgroup">Hookworm in Kenya</th></tr></tbody>
+        <tbody>
+          <tr><td class="sec">4</td><td class="out">Aggregation against mean intensity<span class="note">Exploratory check, not in the paper</span></td>
+            <td><span class="path">hookworm/01_aggregation_check.R</span></td></tr>
+          <tr><td class="sec">6.1</td><td class="out">Table 2</td><td><span class="path">hookworm/02_fit_dsgm.R</span></td></tr>
+          <tr><td class="sec">6.1</td><td class="out">Table 3</td><td><span class="path">hookworm/03_fit_dast.R</span></td></tr>
+          <tr><td class="sec">6.1</td><td class="out">Figure 7</td>
+            <td><span class="path">hookworm/04_predict.R</span><span class="path">hookworm/06_fig7_maps.R</span></td></tr>
+          <tr><td class="sec">5.1, 6.1</td><td class="out">Figure 8</td>
+            <td><span class="path">hookworm/05_cross_validation.R</span><span class="path">hookworm/07_fig8_calibration.R</span></td></tr>
+        </tbody>
+
+        <tbody class="group"><tr><th colspan="3" scope="colgroup">Lymphatic filariasis in West Africa</th></tr></tbody>
+        <tbody>
+          <tr><td class="sec">6.2</td><td class="out">Tables 5, 6 and 7<br>Figure 10</td><td><span class="path">lf/01_lf_analysis.R</span></td></tr>
+          <tr><td class="sec">6.2</td><td class="out">Figure 9</td><td><span class="path">lf/02_fig9_maps.R</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="wrap">
+      <div class="measure code-wide">
+        <h2>Running the analyses</h2>
+        <p>All models are fitted with the R package <a href="https://github.com/giorgistat/RiskMapNTDtest">RiskMapNTDtest</a>, which samples the spatial process with Stan and maximises the Monte Carlo likelihood with TMB.</p>
+
+        <ol class="steps">
+          <li>
+            <p>Install the package and a Stan backend. cmdstanr is used if it is available, and rstan otherwise.</p>
+<pre>install.packages(c("remotes", "sf", "terra", "patchwork",
+                   "RColorBrewer", "rnaturalearth", "rnaturalearthdata"))
+remotes::install_github("giorgistat/RiskMapNTDtest")
+
+<span class="c"># Stan backend: cmdstanr (recommended) or rstan</span>
+install.packages("cmdstanr",
+                 repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
+cmdstanr::install_cmdstan()</pre>
+          </li>
+          <li>
+            <p>Clone the repository and run every script from its top folder.</p>
+<pre>git clone https://github.com/giorgistat/dsgm
+cd dsgm</pre>
+          </li>
+          <li>
+            <p>Run the scripts for the application you want, in the order of their numbers. The simulated data are already in the repository, so you can skip <code>00_simulate_data.R</code> unless you want to change them.</p>
+<pre>Rscript scripts/hookworm/02_fit_dsgm.R      <span class="c"># the slowest step, about an hour</span>
+Rscript scripts/hookworm/03_fit_dast.R
+Rscript scripts/hookworm/04_predict.R
+Rscript scripts/hookworm/05_cross_validation.R
+Rscript scripts/hookworm/06_fig7_maps.R
+Rscript scripts/hookworm/07_fig8_calibration.R
+
+Rscript scripts/lf/01_lf_analysis.R
+Rscript scripts/lf/02_fig9_maps.R</pre>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="wrap">
+      <div class="measure">
+        <h2>About the data</h2>
+        <p>The survey data analysed in the paper cannot be shared. In their place, <code>scripts/00_simulate_data.R</code> generates data sets with the same structure from the models fitted in the paper, using the estimates in Tables 2 and 5.</p>
+        <div class="aside">
+          <p>Survey locations are random points within the study regions, the MDA history is invented, and the samples are smaller than in the real data. The simulated data cannot be used to draw conclusions about hookworm or lymphatic filariasis.</p>
+        </div>
+        <p>To run the scripts on your own data, change the file paths at the top of <code>scripts/hookworm/_data.R</code> and <code>scripts/lf/01_lf_analysis.R</code>. The column names each script expects are listed there.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="figures">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Figures you can make without any data</h2>
+        <p>These figures depend only on the model and its parameters, so their scripts need no data at all.</p>
+      </div>
+      <div class="gallery">
+        <figure>
+          <img src="assets/diagnostic_curves.png" alt="ICT prevalence against MF prevalence for different detection rates and aggregation parameters." width="1800" height="1040">
+          <figcaption><strong>Figure 4.</strong> The relationship between MF and antigen prevalence implied by a shared worm burden.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/mda_prevalence_illustration.png" alt="Prevalence after one MDA round relative to baseline, against baseline prevalence, for four ways in which MDA can act." width="1400" height="1040">
+          <figcaption><strong>Figure 5.</strong> How the relative reduction in prevalence after one MDA round depends on endemicity, mating and aggregation.</figcaption>
+        </figure>
+        <figure class="span">
+          <img src="assets/prev_intensity_curve.png" alt="Prevalence against mean intensity on a log scale, for three detection rates and five aggregation parameters." width="2000" height="880">
+          <figcaption><strong>Figure 6.</strong> Intensity–prevalence curves for different output per mated female and aggregation.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Citation</h2>
+        <p>If you use this code or the model, please cite the paper.</p>
+        <div class="cite-wrap">
+<pre id="bibtex">@article{giorgi2026dsgm,
+  author  = {Giorgi, Emanuele and Fronterre, Claudio and Diggle, Peter J.},
+  title   = {Integrating transmission modelling principles into
+             model-based geostatistics for the analysis of
+             helminth infection data},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+          <button class="copy" type="button" data-target="bibtex">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>This work was carried out under the Geostatistics for Global Health project, funded by the Gates Foundation (grant INV-095716). We thank Evidence Action's Deworm the World Initiative and the Kenya Medical Research Institute (KEMRI) for obtaining and providing the Kenya data set.</p>
+    <p>Questions about the code: <a href="mailto:e.giorgi@bham.ac.uk">e.giorgi@bham.ac.uk</a></p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = document.getElementById(btn.dataset.target).innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+      });
+    });
+  });
+  document.querySelectorAll('a[aria-disabled="true"]').forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>
