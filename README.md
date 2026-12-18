@@ -2,7 +2,9 @@
 
 Emanuele Giorgi, Claudio Fronterre and Peter J. Diggle
 
-Code for the paper, run on simulated data. Website, with the link to the preprint: <https://giorgistat.github.io/dsgm/>
+Preprint: <https://arxiv.org/abs/2612.28932>
+
+Code for the paper, run on simulated data. Website: <https://giorgistat.github.io/dsgm/>
 
 ## Paper and code
 
